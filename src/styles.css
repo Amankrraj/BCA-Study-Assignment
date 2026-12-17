@@ -503,6 +503,15 @@ textarea.input { resize: vertical; min-height: 92px; line-height: 1.5; }
 .sendbtn:disabled { opacity: 0.3; cursor: default; }
 .sendbtn:not(:disabled):active { transform: scale(0.94); }
 .chat-hint { text-align: center; font-size: 11px; color: var(--text-3); margin: 7px 0 0; }
+.sendbtn.googlebtn { background: transparent; color: var(--text-2); border: 1px solid var(--line); }
+.sendbtn.googlebtn:disabled { opacity: 0.3; }
+.user-row { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; max-width: 100%; }
+.search-link {
+  display: inline-flex; align-items: center; gap: 5px; margin-top: 8px;
+  font-size: 12px; font-weight: 600; color: var(--brand); text-decoration: none;
+}
+.search-link:hover { text-decoration: underline; }
+.ai-label + .search-link { margin-top: 8px; }
 @media (min-width: 760px) {
   .composer { bottom: 90px; border: 1px solid var(--line); border-bottom: none; border-radius: 22px 22px 0 0; padding-bottom: 6px; }
   .chat-list { padding-bottom: 112px; }
