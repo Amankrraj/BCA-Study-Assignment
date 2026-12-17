@@ -9,6 +9,16 @@ export default function SettingsModal({ open, onClose, settings, onSave }) {
     if (open) setForm(settings);
   }, [open, settings]);
 
+  // Close the sheet with the Escape key.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
