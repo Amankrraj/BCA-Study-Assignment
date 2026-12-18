@@ -94,7 +94,8 @@ body::before {
   pointer-events: none;
   background:
     radial-gradient(620px 420px at 104% -6%, color-mix(in srgb, var(--brand) 20%, transparent), transparent 70%),
-    radial-gradient(540px 420px at -12% 108%, color-mix(in srgb, var(--brand) 15%, transparent), transparent 70%);
+    radial-gradient(540px 420px at -12% 108%, color-mix(in srgb, var(--brand) 15%, transparent), transparent 70%),
+    radial-gradient(800px 320px at 50% 100%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 70%);
 }
 [data-glass='off'] body::before { display: none; }
 
