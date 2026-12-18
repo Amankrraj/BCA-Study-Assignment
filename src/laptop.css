@@ -1,0 +1,29 @@
+/* Laptop auto-fit ----------------------------------------------------------
+   The page width, side padding and text size scale with the screen, so the
+   app fits a laptop display automatically. No setting is needed. */
+
+@media (min-width: 760px) {
+  .tabbar { width: min(600px, calc(100% - 32px)); }
+}
+
+@media (min-width: 1024px) {
+  :root { --app-w: min(1180px, 92vw); --pad: 28px; }
+  body { font-size: calc(16px * var(--text-scale)); }
+  .tabbar { width: min(640px, calc(100% - 48px)); bottom: 18px; }
+  .sheet { max-width: 600px; }
+}
+
+/* Large laptop and wide displays. */
+@media (min-width: 1440px) {
+  :root { --app-w: min(1320px, 90vw); --pad: 36px; }
+  .tabbar { width: min(680px, calc(100% - 64px)); }
+  .sheet { max-width: 660px; }
+  .card { padding: 20px; }
+}
+
+/* Short laptop screens: keep panels and headers inside the screen height. */
+@media (min-width: 1024px) and (max-height: 800px) {
+  .topbar { padding-top: 9px; padding-bottom: 9px; }
+  .page-head { padding-top: 18px; padding-bottom: 10px; }
+  .sheet { max-height: 86vh; padding-top: 16px; padding-bottom: 16px; }
+}

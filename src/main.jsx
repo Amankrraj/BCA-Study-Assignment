@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import './styles.css';
 import './watch.css';
+import './laptop.css';
 
 // Always open at the top of the page (shows the study plan card on Chat).
 if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
