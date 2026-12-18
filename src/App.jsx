@@ -12,6 +12,7 @@ import PastPapers from './components/PastPapers.jsx';
 import Logo from './components/Logo.jsx';
 import ThemePanel from './components/ThemePanel.jsx';
 import { PALETTES, FONTS, TEXT_SIZES, DEFAULT_CUSTOM } from './lib/theme.js';
+import { scrollTop } from './lib/scroll.js';
 import { ChatIcon, BookIcon, QuizIcon, CalendarIcon, TargetIcon, ArchiveIcon, SunIcon, MoonIcon, MoreIcon } from './components/Icons.jsx';
 
 const TABS = [
@@ -64,7 +65,7 @@ export default function App() {
   }, [user, isOnline, setUser]);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    scrollTop();
   }, []);
 
   useEffect(() => {
@@ -93,7 +94,7 @@ export default function App() {
 
   const go = (next) => {
     setTab(next);
-    window.scrollTo(0, 0);
+    scrollTop();
   };
 
   const openQuiz = (subjectId) => {
@@ -110,7 +111,7 @@ export default function App() {
   };
 
   return (
-    <div className="app">
+    <div className={'app' + (tab === 'chat' ? ' app-chat' : '')}>
       <header className="topbar">
         <div className="brand">
           <div className="brand-logo"><Logo size={31} /></div>
