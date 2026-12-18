@@ -2,13 +2,28 @@
    The page width, side padding and text size scale with the screen, so the
    app fits a laptop display automatically. No setting is needed.
 
-   On laptop and tablet widths the top bar, the ask box and the bottom tabs
-   use solid panels (no blur). This stops content from showing through them,
-   and stops the page from feeling stuck while scrolling. */
+   On laptop and tablet widths the page scrolls inside .app, and the scroll
+   area ends above the ask box and the bottom tabs. No bar can cover page
+   content. The top bar, ask box and bottom tabs use solid panels (no blur),
+   so the page does not feel stuck while scrolling. */
 
 @media (min-width: 760px) {
+  html, body { height: 100%; overflow: hidden; }
+  .app {
+    min-height: 0;
+    height: calc(100vh - 92px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding-bottom: 14px;
+    scrollbar-gutter: stable;
+  }
+  /* Chat tab: leave room for the ask box that floats above the tabs. */
+  .app.app-chat { height: calc(100vh - 198px); }
+
   .tabbar {
     width: min(600px, calc(100% - 32px));
+    bottom: 14px;
     background: var(--bg-card);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -25,7 +40,7 @@
 
   /* Ask box: a clean floating dock right above the tabs, fully opaque. */
   .composer {
-    bottom: 86px;
+    bottom: 94px;
     width: min(600px, calc(100% - 32px));
     padding: 10px 12px 6px;
     background: var(--bg-card);
@@ -42,14 +57,22 @@
     -webkit-backdrop-filter: none;
     box-shadow: none;
   }
-  .chat-list { padding-bottom: 100px; }
+  /* Keep the ask box height fixed so it never grows into the page. */
+  .composer textarea {
+    height: 22px !important;
+    max-height: 22px;
+    overflow-y: auto;
+  }
+  .chat-list { padding-bottom: 20px; }
 }
 
 @media (min-width: 1024px) {
   :root { --app-w: min(1180px, 92vw); --pad: 28px; }
   body { font-size: calc(15.5px * var(--text-scale)); }
+  .app { height: calc(100vh - 96px); }
+  .app.app-chat { height: calc(100vh - 202px); }
   .tabbar { width: min(640px, calc(100% - 48px)); bottom: 18px; }
-  .composer { bottom: 90px; width: min(640px, calc(100% - 48px)); }
+  .composer { bottom: 98px; width: min(640px, calc(100% - 48px)); }
   .sheet { max-width: 600px; }
 }
 
@@ -65,6 +88,8 @@
 /* Short laptop screens: compress the header, hero and study plan so more
    content fits above the dock without scrolling. */
 @media (min-width: 760px) and (max-height: 800px) {
+  .app { height: calc(100vh - 90px); }
+  .app.app-chat { height: calc(100vh - 196px); }
   .topbar { padding-top: 8px; padding-bottom: 8px; }
   .brand-logo { width: 34px; height: 34px; border-radius: 11px; }
   .brand-logo svg { width: 27px; }
@@ -77,6 +102,6 @@
   .today-plan { padding: 12px 14px; margin-bottom: 10px; }
   .today-plan-row { padding: 7px 2px; }
   .tabbar { bottom: 12px; }
-  .composer { bottom: 80px; }
+  .composer { bottom: 92px; }
   .sheet { max-height: 86vh; padding-top: 16px; padding-bottom: 16px; }
 }
