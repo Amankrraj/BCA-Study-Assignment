@@ -1,11 +1,10 @@
 import Logo from './Logo.jsx';
 
 // Header picture section for the Chat home screen.
-export default function Hero({ live, online, isOnline, aiSource, model, canClear, onClear, onOpenSettings, onToggleMode }) {
-  let status = 'Offline tutor · built-in BCA notes · add a key for live mode';
-  if (!isOnline) status = 'Offline · no internet connection';
-  else if (!online) status = 'Offline mode · switch Online to use the live model';
-  else if (live) status = `Live model: ${model || 'default'} · falls back to offline tutor`;
+export default function Hero({ online, isOnline, canClear, onClear }) {
+  const status = !isOnline
+    ? 'Offline · no internet connection'
+    : 'Built-in BCA notes · ask online with Google';
 
   return (
     <section className="hero">
@@ -49,23 +48,12 @@ export default function Hero({ live, online, isOnline, aiSource, model, canClear
       </div>
 
       <div className="hero-actions">
-        <button
-          type="button"
-          role="switch"
-          aria-checked={online}
-          aria-label="Online mode"
-          className={'mode-toggle' + (online ? ' on' : '')}
-          onClick={onToggleMode}
-          disabled={!isOnline}
-          title={isOnline ? (online ? 'Switch to offline mode' : 'Switch to online mode') : 'No internet connection'}
-        >
-          <span className="mode-track"><span className="mode-knob" /></span>
-          {online ? 'Online' : 'Offline'}
-        </button>
-        <button type="button" className="hero-btn" onClick={onOpenSettings}>
-          <span className={'hero-btn-dot' + (live ? ' on' : '')} />
-          {live ? (aiSource === 'own' ? 'Live model · API key' : 'Free AI · live') : 'Add API key'}
-        </button>
+        {online && (
+          <span className="hero-btn" style={{ cursor: 'default' }}>
+            <span className="hero-btn-dot on" />
+            Online
+          </span>
+        )}
         {canClear && (
           <button type="button" className="hero-btn" onClick={onClear}>Clear chat</button>
         )}
