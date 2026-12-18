@@ -251,7 +251,7 @@ export function answerOffline(question) {
       '- **Practice:** "practice questions on <subject>" or "quiz me on <topic>".',
       '- **Important questions:** "important questions for DBMS".',
       '',
-      'If you add an OpenAI-compatible API key in **Settings**, I can also use a live model. Without a key I keep working offline.',
+      'For more help online, tap **Search on Google** under any answer, or use the Google button in the box below.',
     ].join('\n');
   }
 
@@ -319,7 +319,7 @@ export function answerOffline(question) {
     '- "What is normalization in DBMS?"',
     '- "Short notes on the box model in CSS"',
     '',
-    'Or connect a live model in **Settings** for open-ended questions. The offline tutor keeps working either way.',
+    'For open-ended questions, tap **Search on Google** under your question, or use the Google button in the box below.',
   ].join('\n');
 }
 
@@ -328,82 +328,14 @@ function kbSubjectFromQuestion(question) {
   return m ? m.entry.subject : null;
 }
 
-// ---------------------------------------------------------------------------
-// Optional live LLM (OpenAI-compatible). Offline mode never calls this.
-// ---------------------------------------------------------------------------
-
-const SYSTEM_PROMPT = [
-  'You are a friendly BCA study tutor for Aman, a BCA student in India (Sanskrit University / Purvanchal-style curriculum).',
-  'Explain topics simply, in short sentences, with small examples. Give code snippets for C, C++, Java, Python, SQL, PHP, HTML/CSS/JS and VB.Net when useful.',
-  'Use short markdown: headings, bullet points and fenced code blocks. Keep answers exam-focused. If asked for notes, give crisp bullet notes. If asked for practice questions, give questions with answers.',
-  'If you are not sure about a fact, say so. Do not claim to have real leaked question papers.',
-].join(' ');
-
-export async function askLive({ endpoint, apiKey, model, history, question }) {
-  const base = (endpoint || '').trim().replace(/\/+$/, '');
-  if (!base) throw new Error('No endpoint set');
-  const url = /\/chat\/completions$/.test(base) ? base : base + '/chat/completions';
-  const messages = [
-    { role: 'system', content: SYSTEM_PROMPT },
-    ...(history || []).slice(-8).map((m) => ({ role: m.role, content: m.content })),
-    { role: 'user', content: question },
-  ];
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: 'Bearer ' + apiKey,
-    },
-    body: JSON.stringify({ model: model || 'gpt-4o-mini', messages, temperature: 0.4 }),
-  });
-  if (!res.ok) {
-    let detail = 'HTTP ' + res.status;
-    try {
-      const j = await res.json();
-      if (j?.error?.message) detail += ': ' + j.error.message;
-    } catch {
-      /* ignore parse errors */
-    }
-    throw new Error(detail);
-  }
-  const data = await res.json();
-  const text = data?.choices?.[0]?.message?.content;
-  if (!text || !text.trim()) throw new Error('Empty reply from the model');
-  return text.trim();
-}
-
-// ---------------------------------------------------------------------------
-// Free built-in AI (through the site's own /api/chat route).
-// The API key stays in the server secret, so the browser never sees it.
-// ---------------------------------------------------------------------------
-
-export async function getSiteAI() {
-  try {
-    const res = await fetch('/api/health', { cache: 'no-store' });
-    const type = res.headers.get('content-type') || '';
-    if (!res.ok || !type.includes('application/json')) return { ready: false, model: '' };
-    const data = await res.json();
-    return { ready: Boolean(data?.ready), model: data?.model || '' };
-  } catch {
-    return { ready: false, model: '' };
-  }
-}
-
-export async function askSiteAI({ history, question }) {
-  const messages = [
-    ...(history || []).slice(-8).map((m) => ({ role: m.role, content: m.content })),
-    { role: 'user', content: question },
-  ];
-  const res = await fetch('/api/chat', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages }),
-  });
-  const type = res.headers.get('content-type') || '';
-  if (!type.includes('application/json')) throw new Error('AI route is not available');
-  const data = await res.json();
-  if (!res.ok) throw new Error(data?.error || 'HTTP ' + res.status);
-  const text = (data?.text || '').trim();
-  if (!text) throw new Error('Empty reply from the model');
-  return text;
+export function relatedTopics(question) {
+  const match = matchKB(question, null);
+  const subjectId = match ? match.entry.subject : (detectSubjects(question)[0]?.id || null);
+  const subject = subjectId ? SUBJECT_MAP[subjectId] : null;
+  if (!subject) return [];
+  const ql = question.toLowerCase();
+  return subject.topics
+    .map((t) => t.name)
+    .filter((name) => !ql.includes(name.toLowerCase()))
+    .slice(0, 4);
 }
