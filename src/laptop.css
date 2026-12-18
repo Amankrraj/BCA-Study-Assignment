@@ -38,31 +38,36 @@
     box-shadow: none;
   }
 
-  /* Ask box: a clean floating dock right above the tabs, glassy. */
+  /* Ask box: a clean floating dock right above the tabs, glassy and compact. */
   .composer {
     bottom: 94px;
     width: min(600px, calc(100% - 32px));
-    padding: 10px 12px 6px;
-    background: var(--glass-strong);
+    padding: 8px 10px 4px;
+    background: var(--glass);
     backdrop-filter: var(--glass-filter);
     -webkit-backdrop-filter: var(--glass-filter);
     border: 1px solid var(--glass-border);
-    border-radius: 22px;
+    border-radius: 18px;
     box-shadow: var(--shadow);
   }
   .composer-box {
-    background: var(--glass-strong);
+    background: var(--glass);
     border-color: var(--glass-border);
     backdrop-filter: var(--glass-filter);
     -webkit-backdrop-filter: var(--glass-filter);
     box-shadow: none;
+    padding: 4px 4px 4px 12px;
+    border-radius: 16px;
   }
   /* Keep the ask box height fixed so it never grows into the page. */
   .composer textarea {
-    height: 40px !important;
-    max-height: 40px;
+    height: 36px !important;
+    max-height: 36px;
     overflow-y: auto;
+    font-size: 14px;
+    padding: 7px 0;
   }
+  .composer .sendbtn { width: 34px; height: 34px; }
   .chat-list { padding-bottom: 20px; }
 }
 
@@ -72,7 +77,7 @@
   .app { height: calc(100vh - 84px); }
   .app.app-chat { height: calc(100vh - 200px); }
   .tabbar { width: min(640px, calc(100% - 48px)); bottom: 18px; }
-  .composer { bottom: 98px; width: min(640px, calc(100% - 48px)); }
+  .composer { bottom: 98px; width: min(640px, calc(100% - 48px)); padding: 8px 12px 4px; }
   .sheet { max-width: 600px; }
 }
 
@@ -102,6 +107,6 @@
   .today-plan { padding: 12px 14px; margin-bottom: 10px; }
   .today-plan-row { padding: 7px 2px; }
   .tabbar { bottom: 12px; }
-  .composer { bottom: 92px; }
+  .composer { bottom: 92px; padding: 8px 10px 4px; }
   .sheet { max-height: 86vh; padding-top: 16px; padding-bottom: 16px; }
 }
