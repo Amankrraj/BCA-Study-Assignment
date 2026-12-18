@@ -2,13 +2,14 @@ import { year1 } from './year1.js';
 import { year2 } from './year2.js';
 import { year3 } from './year3.js';
 import { EXTRA_QUIZ } from './quiz-extra.js';
+import { EXTRA_QUIZ_2 } from './quiz-extra2.js';
 
 // All subjects from Aman's syllabus (bca-syllabus.md) plus standard-filled
 // support papers (Subsidiary I/II, Hindi Composition, General Studies).
 // Extra quiz questions are merged into each subject's quiz bank here.
 export const ALL_SUBJECTS = [...year1, ...year2, ...year3].map((s) => {
-  const extra = EXTRA_QUIZ[s.id];
-  return extra && extra.length ? { ...s, quiz: [...s.quiz, ...extra] } : s;
+  const extra = [...(EXTRA_QUIZ[s.id] || []), ...(EXTRA_QUIZ_2[s.id] || [])];
+  return extra.length ? { ...s, quiz: [...s.quiz, ...extra] } : s;
 });
 
 export const SUBJECT_MAP = Object.fromEntries(ALL_SUBJECTS.map((s) => [s.id, s]));
