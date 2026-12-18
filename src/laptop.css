@@ -4,8 +4,8 @@
 
    On laptop and tablet widths the page scrolls inside .app, and the scroll
    area ends above the ask box and the bottom tabs. No bar can cover page
-   content. The top bar, ask box and bottom tabs use glass panels, so the
-   page keeps its look without a black bar. */
+   content. The top bar, ask box and bottom tabs use solid panels (no blur),
+   so the page does not feel stuck while scrolling. */
 
 @media (min-width: 760px) {
   html, body { height: 100%; overflow: hidden; }
@@ -38,7 +38,7 @@
     box-shadow: none;
   }
 
-  /* Ask box: a clean floating dock right above the tabs, glassy and compact. */
+  /* Ask box: a clean floating dock right above the tabs, fully opaque. */
   .composer {
     bottom: 94px;
     width: min(600px, calc(100% - 32px));
