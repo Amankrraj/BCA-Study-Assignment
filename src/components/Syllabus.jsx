@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react';
 import { YEARS, SUBJECT_MAP, PAPER_MAP, yearOfSubject } from '../data/index.js';
 import { KEYS, useStored } from '../lib/storage.js';
-import { CheckIcon, ChevronLeft, ChevronRight, QuizIcon, TargetIcon } from './Icons.jsx';
+import { CheckIcon, ChevronLeft, ChevronRight, QuizIcon, TargetIcon, PlayIcon } from './Icons.jsx';
+
+const youtubeUrl = (q) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+const chapterVideoUrl = (subject) => youtubeUrl(`${subject.name} BCA full chapter`);
+const topicVideoUrl = (subject, topic) => youtubeUrl(`${topic.name} ${subject.name} BCA`);
 
 export default function Syllabus({ onQuiz, onPredict }) {
   const [yearId, setYearId] = useState('y1');
@@ -45,6 +49,13 @@ export default function Syllabus({ onQuiz, onPredict }) {
 
         {subject.note && <div className="notice mt-12"><div>{subject.note}</div></div>}
 
+        <div className="video-bar mt-12">
+          <a className="video-btn" href={chapterVideoUrl(subject)} target="_blank" rel="noopener noreferrer">
+            <PlayIcon size={15} /> Watch chapter videos
+          </a>
+          <span className="tiny muted">Opens related videos on YouTube in a new tab.</span>
+        </div>
+
         <div className="card mt-12">
           <div className="row-between wrap" style={{ gap: 12 }}>
             <div>
@@ -77,13 +88,25 @@ export default function Syllabus({ onQuiz, onPredict }) {
             {subject.topics.map((t, i) => {
               const isDone = doneArr.includes(i);
               return (
-                <button key={t.name} className={'topic-row' + (isDone ? ' done' : '')} onClick={() => toggle(i)} aria-pressed={isDone}>
-                  <span className="checkbox"><CheckIcon size={14} /></span>
-                  <span className="grow">
-                    <span className="topic-name" style={{ display: 'block' }}>{t.name}</span>
-                    <span className="tiny muted">{t.sub.join(' · ')}</span>
-                  </span>
-                </button>
+                <div className={'topic-item' + (isDone ? ' done' : '')} key={t.name}>
+                  <button className={'topic-row' + (isDone ? ' done' : '')} onClick={() => toggle(i)} aria-pressed={isDone}>
+                    <span className="checkbox"><CheckIcon size={14} /></span>
+                    <span className="grow">
+                      <span className="topic-name" style={{ display: 'block' }}>{t.name}</span>
+                      <span className="tiny muted">{t.sub.join(' · ')}</span>
+                    </span>
+                  </button>
+                  <a
+                    className="watch-btn"
+                    href={topicVideoUrl(subject, t)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Watch video on ${t.name}`}
+                    title={`Watch video on ${t.name}`}
+                  >
+                    <PlayIcon size={13} /> Watch
+                  </a>
+                </div>
               );
             })}
           </div>
