@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { KEYS, useStored } from '../lib/storage.js';
-import { answerOffline, askLive, askSiteAI } from '../lib/tutor.js';
+import { answerOffline, relatedTopics } from '../lib/tutor.js';
 import RichText from './RichText.jsx';
 import Hero from './Hero.jsx';
 import TodayPlan from './TodayPlan.jsx';
-import { SendIcon } from './Icons.jsx';
+import { SendIcon, SearchIcon } from './Icons.jsx';
 
 const SUGGESTIONS = [
   'Explain pointers in C with an example',
@@ -15,9 +15,11 @@ const SUGGESTIONS = [
   'C++ program using inheritance',
 ];
 
+const googleUrl = (q) => 'https://www.google.com/search?q=' + encodeURIComponent(q);
+
 const welcomeText = (name) => [
   `### Namaste ${name || 'Aman'} 👋`,
-  'I am your BCA study assistant. I use the free live AI when you are online, and built-in BCA notes when you are offline. No API key is needed.',
+  'I am your BCA study assistant. I answer from built-in BCA notes. For more help online, tap **Search on Google** under any answer or use the Google button in the box below. No API key is needed.',
   '',
   '**Ask me to:**',
   '- Explain a topic simply, with examples and code (C, C++, Java, Python, SQL, PHP, HTML/CSS/JS, VB.Net)',
@@ -26,10 +28,9 @@ const welcomeText = (name) => [
   '- List predicted important questions: say "important questions for OS"',
 ].join('\n');
 
-export default function Chat({ settings, live, online, isOnline, aiSource, model, userName, onToggleMode, onOpenSettings, onOpenExams }) {
+export default function Chat({ isOnline, userName, onOpenExams }) {
   const [messages, setMessages] = useStored(KEYS.chat, []);
   const [input, setInput] = useState('');
-  const [busy, setBusy] = useState(false);
   const endRef = useRef(null);
   const taRef = useRef(null);
   const prevLen = useRef(messages.length);
@@ -39,8 +40,8 @@ export default function Chat({ settings, live, online, isOnline, aiSource, model
   useEffect(() => {
     const grew = messages.length > prevLen.current;
     prevLen.current = messages.length;
-    if (grew || busy) endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [messages.length, busy]);
+    if (grew) endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [messages.length]);
 
   const autoGrow = () => {
     const el = taRef.current;
@@ -49,40 +50,20 @@ export default function Chat({ settings, live, online, isOnline, aiSource, model
     el.style.height = Math.min(130, el.scrollHeight) + 'px';
   };
 
-  const send = async (raw) => {
+  const send = (raw) => {
     const text = (raw ?? input).trim();
-    if (!text || busy) return;
+    if (!text) return;
     const userMsg = { role: 'user', content: text };
-    const history = messages.slice(-8).map((m) => ({ role: m.role, content: m.content }));
-    setMessages((m) => [...m, userMsg].slice(-60));
+    const reply = answerOffline(text);
+    setMessages((m) => [...m, userMsg, { role: 'assistant', content: reply }].slice(-60));
     setInput('');
-    setBusy(true);
     if (taRef.current) taRef.current.style.height = 'auto';
+  };
 
-    let reply;
-    let source = 'offline';
-    if (live) {
-      try {
-        reply =
-          aiSource === 'own'
-            ? await askLive({
-                endpoint: settings.endpoint,
-                apiKey: settings.apiKey,
-                model: settings.model,
-                history,
-                question: text,
-              })
-            : await askSiteAI({ history, question: text });
-        source = 'live';
-      } catch (err) {
-        const reason = (err && err.message ? err.message : 'request failed').replace(/\.$/, '');
-        reply = `**Live model failed:** ${reason}. I answered with the offline tutor instead.\n\n` + answerOffline(text);
-      }
-    } else {
-      reply = answerOffline(text);
-    }
-    setMessages((m) => [...m, { role: 'assistant', content: reply, source }].slice(-60));
-    setBusy(false);
+  const askGoogle = (raw) => {
+    const text = (raw ?? input).trim();
+    if (!text) return;
+    window.open(googleUrl(text), '_blank', 'noopener,noreferrer');
   };
 
   const onSubmit = (e) => {
@@ -104,15 +85,10 @@ export default function Chat({ settings, live, online, isOnline, aiSource, model
   return (
     <section>
       <Hero
-        live={live}
-        online={online}
+        online={isOnline}
         isOnline={isOnline}
-        aiSource={aiSource}
-        model={model}
         canClear={messages.length > 0}
         onClear={clearChat}
-        onOpenSettings={onOpenSettings}
-        onToggleMode={onToggleMode}
       />
 
       <TodayPlan onOpenExams={onOpenExams} />
@@ -135,26 +111,46 @@ export default function Chat({ settings, live, online, isOnline, aiSource, model
           </>
         )}
 
-        {messages.map((m, i) => (
-          m.role === 'user' ? (
-            <div className="bubble-user" key={i}>{m.content}</div>
-          ) : (
+        {messages.map((m, i) => {
+          if (m.role === 'user') {
+            return (
+              <div className="user-row" key={i}>
+                <div className="bubble-user">{m.content}</div>
+                <a className="search-link" href={googleUrl(m.content)} target="_blank" rel="noopener noreferrer">
+                  <SearchIcon size={13} /> Search on Google
+                </a>
+              </div>
+            );
+          }
+          const prev = i > 0 && messages[i - 1].role === 'user' ? messages[i - 1].content : '';
+          const related = prev ? relatedTopics(prev) : [];
+          return (
             <div className="bubble-ai" key={i}>
               <div className="ai-label">
                 <span className="live-dot" />
-                Tutor{m.source === 'live' ? ' · live' : ''}
+                Tutor
               </div>
               <RichText text={m.content} />
+              {related.length > 0 && (
+                <div className="related-block">
+                  <div className="related-title">Related topics</div>
+                  <div className="chips">
+                    {related.map((topic) => (
+                      <button key={topic} className="chip related-chip" onClick={() => send('Explain ' + topic)}>
+                        {topic}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {prev && (
+                <a className="search-link" href={googleUrl(prev)} target="_blank" rel="noopener noreferrer">
+                  <SearchIcon size={13} /> Search on Google
+                </a>
+              )}
             </div>
-          )
-        ))}
-
-        {busy && (
-          <div className="bubble-ai">
-            <div className="ai-label"><span className="live-dot" /> Tutor</div>
-            <div className="typing" aria-label="Thinking"><span /><span /><span /></div>
-          </div>
-        )}
+          );
+        })}
         <div ref={endRef} />
       </div>
 
@@ -169,14 +165,24 @@ export default function Chat({ settings, live, online, isOnline, aiSource, model
             onKeyDown={onKeyDown}
             aria-label="Your question"
           />
-          <button type="submit" className="sendbtn" disabled={!input.trim() || busy} aria-label="Send">
+          <button
+            type="button"
+            className="sendbtn googlebtn"
+            disabled={!input.trim() || !isOnline}
+            aria-label="Search on Google"
+            title="Search on Google"
+            onClick={() => askGoogle()}
+          >
+            <SearchIcon size={19} />
+          </button>
+          <button type="submit" className="sendbtn" disabled={!input.trim()} aria-label="Send">
             <SendIcon size={19} />
           </button>
         </form>
         <p className="chat-hint">
-          {!isOnline ? 'No internet. Offline tutor is active. Live model returns when you are back online.' : !online ? 'Offline mode is on. Switch to Online in the header to use the live model.' : live ? 'Live answers. Offline tutor takes over if the request fails.' : (
-            <>Offline tutor. <button className="linkbtn" style={{ fontSize: 11 }} onClick={onOpenSettings}>Add an API key</button> to use a live model.</>
-          )}
+          {isOnline
+            ? 'Answers come from built-in BCA notes. Tap the Google button to search online.'
+            : 'No internet. Built-in BCA notes still work.'}
         </p>
       </div>
     </section>
