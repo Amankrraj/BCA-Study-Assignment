@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { YEARS, SUBJECT_MAP, PAPER_MAP, yearOfSubject } from '../data/index.js';
 import { KEYS, useStored } from '../lib/storage.js';
+import { scrollTop } from '../lib/scroll.js';
 import { CheckIcon, ChevronLeft, ChevronRight, QuizIcon, TargetIcon, PlayIcon } from './Icons.jsx';
 
 const youtubeUrl = (q) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
@@ -178,7 +179,7 @@ export default function Syllabus({ onQuiz, onPredict }) {
                     const done = Array.isArray(progress[sid]) ? progress[sid].length : 0;
                     const total = s.topics.length;
                     return (
-                      <button className="subj-row" key={sid} onClick={() => { setOpenId(sid); window.scrollTo(0, 0); }}>
+                      <button className="subj-row" key={sid} onClick={() => { setOpenId(sid); scrollTop(); }}>
                         <span className="subj-badge">{s.short}</span>
                         <span className="grow">
                           <span className="subj-name" style={{ display: 'block' }}>{s.name}</span>
