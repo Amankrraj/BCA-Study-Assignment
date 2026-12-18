@@ -6,7 +6,7 @@ const Svg = ({ size = 22, children, ...rest }) => (
 );
 
 export const ChatIcon = (p) => (
-  <Svg {...p}><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></Svg>
+  <Svg {...p}><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 48 48 0 0 1 8 8v.5z" /></Svg>
 );
 export const BookIcon = (p) => (
   <Svg {...p}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></Svg>
@@ -52,6 +52,9 @@ export const ChevronRight = (p) => (<Svg {...p}><polyline points="9 18 15 12 9 6
 export const CheckIcon = (p) => (<Svg {...p} strokeWidth="2.4"><polyline points="20 6 9 17 4 12" /></Svg>);
 export const CloseIcon = (p) => (<Svg {...p}><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></Svg>);
 export const ClockIcon = (p) => (<Svg {...p}><circle cx="12" cy="12" r="9.5" /><polyline points="12 6.5 12 12 15.5 14" /></Svg>);
+export const MoreIcon = (p) => (
+  <Svg {...p}><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" /><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none" /></Svg>
+);
 export const BulbIcon = (p) => (
   <Svg {...p}><path d="M9 18h6" /><path d="M10 22h4" /><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z" /></Svg>
 );

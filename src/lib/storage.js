@@ -32,6 +32,7 @@ export const KEYS = {
   chat: 'bca.chat.v1',
   settings: 'bca.settings.v1',
   theme: 'bca.theme.v1',
+  custom: 'bca.custom.v1',
   user: 'bca.user.v1',
   mode: 'bca.mode.v1',
 };
