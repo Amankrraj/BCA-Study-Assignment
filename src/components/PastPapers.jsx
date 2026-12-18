@@ -2,9 +2,13 @@ import { useMemo, useState } from 'react';
 import { ALL_SUBJECTS, SUBJECT_MAP, YEARS, yearOfSubject } from '../data/index.js';
 import { QUESTION_TYPES } from '../data/helpers.js';
 import { KEYS, uid, useStored } from '../lib/storage.js';
-import { PlusIcon, SearchIcon, TrashIcon, CloseIcon } from './Icons.jsx';
+import { PlusIcon, SearchIcon, TrashIcon, CloseIcon, PlayIcon } from './Icons.jsx';
 
 const YEARS_RANGE = Array.from({ length: 2026 - 2005 + 1 }, (_, i) => 2026 - i); // 2026 → 2005
+
+// YouTube search link built from the question text, like the Syllabus watch buttons.
+const questionVideoUrl = (item, subject) =>
+  'https://www.youtube.com/results?search_query=' + encodeURIComponent(`${item.q} ${subject ? subject.name : ''} BCA`.trim().slice(0, 180));
 
 export default function PastPapers() {
   const [added, setAdded] = useStored(KEYS.pastAdded, {});
@@ -233,6 +237,19 @@ export default function PastPapers() {
                 <div className="q-text">{item.q}</div>
                 {item.note && <div className="why">{item.note}</div>}
                 {searching && <div className="tiny faint" style={{ marginTop: 6 }}>{s.name}</div>}
+                <div className="video-bar" style={{ marginTop: 10 }}>
+                  <a
+                    className="watch-btn"
+                    href={questionVideoUrl(item, s)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Watch videos on this question`}
+                    title="Open YouTube search for this question"
+                  >
+                    <PlayIcon size={13} /> Watch video
+                  </a>
+                  <span className="tiny muted">YouTube search for this question</span>
+                </div>
               </div>
             );
           })}
