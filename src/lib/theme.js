@@ -22,6 +22,26 @@ export const TEXT_SIZES = [
   { id: 'lg', name: 'Large', scale: 1.1 },
 ];
 
+// One-tap looks: a mode plus a full set of look choices.
+export const LOOK_PRESETS = [
+  {
+    id: 'midnight', name: 'Midnight', theme: 'dark',
+    custom: { palette: 'blue', glass: true, blur: 30, strength: 68, font: 'system', size: 'md' },
+  },
+  {
+    id: 'ocean', name: 'Ocean', theme: 'light',
+    custom: { palette: 'cyan', glass: true, blur: 24, strength: 60, font: 'rounded', size: 'md' },
+  },
+  {
+    id: 'paper', name: 'Paper', theme: 'light',
+    custom: { palette: 'graphite', glass: false, blur: 10, strength: 40, font: 'serif', size: 'md' },
+  },
+  {
+    id: 'forest', name: 'Forest', theme: 'dark',
+    custom: { palette: 'emerald', glass: true, blur: 22, strength: 58, font: 'system', size: 'md' },
+  },
+];
+
 export const DEFAULT_CUSTOM = {
   palette: 'blue',
   glass: true,

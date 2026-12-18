@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { PALETTES, FONTS, TEXT_SIZES, DEFAULT_CUSTOM } from '../lib/theme.js';
+import { PALETTES, FONTS, TEXT_SIZES, LOOK_PRESETS, DEFAULT_CUSTOM } from '../lib/theme.js';
 import { CloseIcon, CheckIcon } from './Icons.jsx';
 
 function Slider({ id, label, value, min, max, unit, onChange, disabled }) {
@@ -28,6 +28,12 @@ function Slider({ id, label, value, min, max, unit, onChange, disabled }) {
 export default function ThemePanel({ theme, setTheme, custom, setCustom, onClose }) {
   const c = { ...DEFAULT_CUSTOM, ...(custom || {}) };
   const set = (patch) => setCustom((prev) => ({ ...DEFAULT_CUSTOM, ...(prev || {}), ...patch }));
+  const applyPreset = (preset) => {
+    setTheme(preset.theme);
+    setCustom({ ...DEFAULT_CUSTOM, ...preset.custom });
+  };
+  const isPresetActive = (preset) =>
+    theme === preset.theme && Object.keys(DEFAULT_CUSTOM).every((k) => c[k] === preset.custom[k]);
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -50,6 +56,50 @@ export default function ThemePanel({ theme, setTheme, custom, setCustom, onClose
         </div>
 
         <div className="stack-lg" style={{ marginTop: 16 }}>
+          <div className="field">
+            <div className="row-between">
+              <span className="label">Look presets</span>
+              <span className="tiny faint">One tap</span>
+            </div>
+            <div className="preset-grid" role="group" aria-label="Look presets">
+              {LOOK_PRESETS.map((preset) => {
+                const active = isPresetActive(preset);
+                const pal = PALETTES.find((p) => p.id === preset.custom.palette) || PALETTES[0];
+                const dark = preset.theme === 'dark';
+                const brand = dark ? pal.dark : pal.light;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className={'preset' + (active ? ' active' : '')}
+                    onClick={() => applyPreset(preset)}
+                    aria-pressed={active}
+                  >
+                    <span
+                      className="preset-thumb"
+                      style={{ background: dark ? '#101114' : '#f5f4ef', color: dark ? '#f2f3f6' : '#1b1b1d' }}
+                      aria-hidden="true"
+                    >
+                      <span className="preset-thumb-bar" style={{ background: dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.08)' }}>
+                        <span className="preset-thumb-dot" style={{ background: brand }} />
+                        <span className="preset-thumb-line" style={{ background: brand, opacity: 0.55 }} />
+                      </span>
+                      <span className="preset-thumb-body">
+                        <span className="preset-thumb-line" style={{ background: 'currentColor', opacity: 0.28, width: '72%' }} />
+                        <span className="preset-thumb-line" style={{ background: 'currentColor', opacity: 0.18, width: '52%' }} />
+                        <span className="preset-thumb-pill" style={{ background: brand }} />
+                      </span>
+                    </span>
+                    <span className="preset-name">
+                      {preset.name}
+                      {active && <CheckIcon size={13} />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="field">
             <span className="label">Appearance</span>
             <div className="segmented" role="group" aria-label="Appearance">
