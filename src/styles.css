@@ -664,6 +664,7 @@ textarea.input { resize: vertical; min-height: 92px; line-height: 1.5; }
 .topic-name { font-weight: 600; font-size: 14.5px; line-height: 1.35; }
 .topic-list { margin-top: 2px; }
 
+
 /* Quiz -------------------------------------------------------------------- */
 .option {
   display: flex; align-items: flex-start; gap: 11px; width: 100%;
@@ -802,6 +803,31 @@ textarea.input { resize: vertical; min-height: 92px; line-height: 1.5; }
 .panel-head .iconbtn { background: color-mix(in srgb, var(--bg) 55%, transparent); }
 .dotbtn { font-weight: 800; }
 
+.preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.preset {
+  display: flex; flex-direction: column; gap: 6px; padding: 6px;
+  border-radius: 14px; border: 1px solid var(--line); background: transparent;
+  color: var(--text); transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+.preset:hover { border-color: var(--text-3); }
+.preset:active { transform: scale(0.96); }
+.preset.active { border-color: var(--brand); background: var(--brand-soft); }
+.preset-thumb {
+  display: flex; flex-direction: column; gap: 5px; height: 62px; padding: 6px;
+  border-radius: 10px; overflow: hidden; border: 1px solid var(--line);
+}
+.preset-thumb-bar {
+  display: flex; align-items: center; gap: 4px; padding: 3px 4px; border-radius: 5px;
+}
+.preset-thumb-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.preset-thumb-line { display: block; height: 4px; border-radius: 999px; }
+.preset-thumb-body { display: flex; flex-direction: column; gap: 4px; padding: 2px 1px 0; }
+.preset-thumb-pill { width: 58%; height: 9px; border-radius: 999px; margin-top: 1px; }
+.preset-name {
+  display: flex; align-items: center; justify-content: center; gap: 3px;
+  font-size: 11.5px; font-weight: 650; line-height: 1.1;
+}
+
 .swatch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .swatch {
   display: flex; flex-direction: column; align-items: center; gap: 5px;
@@ -872,6 +898,8 @@ textarea.input { resize: vertical; min-height: 92px; line-height: 1.5; }
 .gate { background: var(--glass-strong); backdrop-filter: var(--glass-filter); -webkit-backdrop-filter: var(--glass-filter); }
 
 @media (max-width: 380px) {
+  .preset-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .preset-thumb { height: 54px; }
   .swatch-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .swatch { padding: 7px 2px; font-size: 10.5px; }
   .swatch-dot { width: 24px; height: 24px; }
