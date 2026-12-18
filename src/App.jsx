@@ -10,7 +10,9 @@ import ExamPrep from './components/ExamPrep.jsx';
 import Predict from './components/Predict.jsx';
 import PastPapers from './components/PastPapers.jsx';
 import Logo from './components/Logo.jsx';
-import { ChatIcon, BookIcon, QuizIcon, CalendarIcon, TargetIcon, ArchiveIcon, SunIcon, MoonIcon } from './components/Icons.jsx';
+import ThemePanel from './components/ThemePanel.jsx';
+import { PALETTES, FONTS, TEXT_SIZES, DEFAULT_CUSTOM } from './lib/theme.js';
+import { ChatIcon, BookIcon, QuizIcon, CalendarIcon, TargetIcon, ArchiveIcon, SunIcon, MoonIcon, MoreIcon } from './components/Icons.jsx';
 
 const TABS = [
   { id: 'chat', label: 'Chat', Icon: ChatIcon },
@@ -32,6 +34,8 @@ const initialTheme = () => {
 export default function App() {
   const [tab, setTab] = useState('chat');
   const [theme, setTheme] = useStored(KEYS.theme, initialTheme());
+  const [custom, setCustom] = useStored(KEYS.custom, DEFAULT_CUSTOM);
+  const [panelOpen, setPanelOpen] = useState(false);
   const [user, setUser] = useStored(KEYS.user, null);
   const [quizPreset, setQuizPreset] = useState(null);
   const [predictPreset, setPredictPreset] = useState(null);
@@ -69,6 +73,24 @@ export default function App() {
     if (meta) meta.setAttribute('content', theme === 'dark' ? '#0a0a0a' : '#ffffff');
   }, [theme]);
 
+  // Apply the saved look: theme color, font, text size and glass level.
+  useEffect(() => {
+    const c = { ...DEFAULT_CUSTOM, ...(custom || {}) };
+    const palette = PALETTES.find((p) => p.id === c.palette) || PALETTES[0];
+    const font = FONTS.find((f) => f.id === c.font) || FONTS[0];
+    const size = TEXT_SIZES.find((s) => s.id === c.size) || TEXT_SIZES[1];
+    const root = document.documentElement;
+    root.dataset.palette = palette.id;
+    root.dataset.font = font.id;
+    root.dataset.glass = c.glass ? 'on' : 'off';
+    root.style.setProperty('--brand', theme === 'dark' ? palette.dark : palette.light);
+    root.style.setProperty('--font', font.stack);
+    root.style.setProperty('--text-scale', String(size.scale));
+    root.style.setProperty('--glass-blur', `${c.blur}px`);
+    root.style.setProperty('--glass-pct', `${c.strength}%`);
+    root.style.setProperty('--glass-strong-pct', `${Math.min(96, c.strength + 20)}%`);
+  }, [custom, theme]);
+
   const go = (next) => {
     setTab(next);
     window.scrollTo(0, 0);
@@ -101,6 +123,9 @@ export default function App() {
           <button className="iconbtn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title="Toggle dark mode">
             {theme === 'dark' ? <SunIcon size={18} /> : <MoonIcon size={18} />}
           </button>
+          <button className="iconbtn dotbtn" onClick={() => setPanelOpen(true)} aria-label="Customize look" title="Customize look">
+            <MoreIcon size={20} />
+          </button>
         </div>
       </header>
 
@@ -127,6 +152,16 @@ export default function App() {
           </button>
         ))}
       </nav>
+
+      {panelOpen && (
+        <ThemePanel
+          theme={theme}
+          setTheme={setTheme}
+          custom={custom}
+          setCustom={setCustom}
+          onClose={() => setPanelOpen(false)}
+        />
+      )}
 
       {!user && (
         <UserGate
