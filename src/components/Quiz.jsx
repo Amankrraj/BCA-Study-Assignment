@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ALL_SUBJECTS, YEARS, SUBJECT_MAP, yearOfSubject } from '../data/index.js';
 import { KEYS, useStored } from '../lib/storage.js';
+import { scrollTop } from '../lib/scroll.js';
 import { CheckIcon, ChevronLeft, ClockIcon } from './Icons.jsx';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -64,7 +65,7 @@ export default function Quiz({ preset, clearPreset }) {
   const openSubject = (id) => {
     setSubjectId(id);
     setPhase('intro');
-    window.scrollTo(0, 0);
+    scrollTop();
   };
 
   const start = () => {
@@ -76,7 +77,7 @@ export default function Quiz({ preset, clearPreset }) {
     setIndex(0);
     setNewBest(false);
     setPhase('run');
-    window.scrollTo(0, 0);
+    scrollTop();
   };
 
   const pick = (j) => {
@@ -102,7 +103,7 @@ export default function Quiz({ preset, clearPreset }) {
     }
     setHistory([{ subjectId, pct, correct, total, time, date: new Date().toISOString() }, ...history].slice(0, 80));
     setPhase('result');
-    window.scrollTo(0, 0);
+    scrollTop();
   };
 
   const next = () => {
