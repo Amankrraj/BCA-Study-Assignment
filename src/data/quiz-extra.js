@@ -100,7 +100,7 @@ export const EXTRA_QUIZ = {
     Q('Which flip-flop has an undefined output when both inputs are 1?', ['D flip-flop', 'T flip-flop', 'SR flip-flop', 'JK flip-flop'], 2, 'In a basic SR flip-flop, S = 1 and R = 1 is a forbidden input state.'),
     Q('Which of these is a volatile memory?', ['ROM', 'RAM', 'Hard disk', 'CD-ROM'], 1, 'RAM loses its contents when the power is switched off.'),
     Q('Which technique lets an I/O device send data directly to memory without the CPU?', ['Polling', 'Interrupt', 'DMA', 'Caching'], 2, 'DMA means Direct Memory Access. The CPU starts the transfer and continues its work.'),
-    Q('The address bus carries:', ['Data values', 'Memory addresses', 'Control signals only', 'Power'], 0, 'The address bus carries the address of the memory or device that the CPU wants to use.'),
+    Q('The address bus carries:', ['Data values', 'Memory addresses', 'Control signals only', 'Power'], 1, 'The address bus carries the address of the memory or device that the CPU wants to use.'),
   ],
 
   cpp: [
