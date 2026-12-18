@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ALL_PAPERS, EXAM_SEEDS, PAPER_MAP, SUBJECT_MAP, checklistForPaper, importantTopics, paperLabel } from '../data/index.js';
 import { KEYS, uid, useStored } from '../lib/storage.js';
+import { scrollTop } from '../lib/scroll.js';
 import { buildPlan, dateFor, daysUntil, todayItems, topicStarted } from '../lib/planner.js';
 import { CheckIcon, ChevronLeft, ChevronRight, EditIcon, PlusIcon, TrashIcon } from './Icons.jsx';
 
@@ -50,7 +51,7 @@ export default function ExamPrep({ preset, clearPreset }) {
   const openEdit = (ex) => {
     setForm({ title: ex.title || '', date: ex.date || '', weightage: ex.weightage || '', paperId: ex.paperId || '' });
     setEditingId(ex.id);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollTop(true);
   };
 
   const save = (e) => {
