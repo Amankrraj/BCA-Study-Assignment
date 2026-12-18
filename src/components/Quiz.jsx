@@ -4,6 +4,17 @@ import { KEYS, useStored } from '../lib/storage.js';
 import { CheckIcon, ChevronLeft, ClockIcon } from './Icons.jsx';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
+const QUIZ_SIZE = 10;
+
+// Fisher-Yates shuffle: returns a new array in random order.
+function shuffle(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
 function fmtTime(sec) {
   const m = Math.floor(sec / 60);
@@ -24,6 +35,7 @@ export default function Quiz({ preset, clearPreset }) {
   const [history, setHistory] = useStored(KEYS.quizHistory, []);
   const [subjectId, setSubjectId] = useState(null);
   const [phase, setPhase] = useState('pick'); // pick | intro | run | result
+  const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState([]);
   const [index, setIndex] = useState(0);
   const [elapsed, setElapsed] = useState(0);
@@ -56,8 +68,11 @@ export default function Quiz({ preset, clearPreset }) {
   };
 
   const start = () => {
-    if (!subject) return;
-    setAnswers(Array(subject.quiz.length).fill(null));
+    if (!subject || subject.quiz.length === 0) return;
+    // New random order and a fresh set every time the quiz starts.
+    const picked = shuffle(subject.quiz).slice(0, Math.min(QUIZ_SIZE, subject.quiz.length));
+    setQuestions(picked);
+    setAnswers(Array(picked.length).fill(null));
     setIndex(0);
     setNewBest(false);
     setPhase('run');
@@ -74,8 +89,8 @@ export default function Quiz({ preset, clearPreset }) {
   };
 
   const finish = () => {
-    const total = subject.quiz.length;
-    const correct = answers.reduce((n, a, i) => n + (a === subject.quiz[i].a ? 1 : 0), 0);
+    const total = questions.length;
+    const correct = answers.reduce((n, a, i) => n + (a === questions[i].a ? 1 : 0), 0);
     const pct = Math.round((correct / total) * 100);
     const time = Math.max(0, Math.floor((Date.now() - startRef.current) / 1000));
     setFinalTime(time);
@@ -91,7 +106,7 @@ export default function Quiz({ preset, clearPreset }) {
   };
 
   const next = () => {
-    if (index < subject.quiz.length - 1) setIndex(index + 1);
+    if (index < questions.length - 1) setIndex(index + 1);
     else finish();
   };
 
@@ -161,13 +176,14 @@ export default function Quiz({ preset, clearPreset }) {
 
         <div className="card mt-16">
           <div className="chips">
-            <span className="badge">{subject.quiz.length} questions</span>
+            <span className="badge">{Math.min(QUIZ_SIZE, subject.quiz.length)} random questions</span>
+            <span className="badge">{subject.quiz.length} in question bank</span>
             <span className="badge">4 options each</span>
             <span className="badge">Timer</span>
             <span className="badge">Instant explanation</span>
           </div>
           <p className="small muted" style={{ margin: '12px 0 0' }}>
-            Pick one answer for each question. The correct answer and a short explanation appear right away. At the end you get a score and a review of every wrong answer.
+            Every attempt shuffles the question bank and picks a fresh set of {Math.min(QUIZ_SIZE, subject.quiz.length)} questions, so you see new questions each time. Pick one answer for each question. The correct answer and a short explanation appear right away. At the end you get a score and a review of every wrong answer.
           </p>
           <button className="btn block mt-16" onClick={start}>Start quiz</button>
         </div>
@@ -203,12 +219,13 @@ export default function Quiz({ preset, clearPreset }) {
 
   // ---------------- Running ----------------
   if (phase === 'run') {
-    const q = subject.quiz[index];
+    if (!questions.length) return null;
+    const q = questions[index];
     const answered = answers[index] !== null;
     const chosen = answers[index];
-    const total = subject.quiz.length;
+    const total = questions.length;
     const isLast = index === total - 1;
-    const score = answers.reduce((n, a, i) => n + (a !== null && a === subject.quiz[i].a ? 1 : 0), 0);
+    const score = answers.reduce((n, a, i) => n + (a !== null && a === questions[i].a ? 1 : 0), 0);
 
     return (
       <section className="fade-in">
@@ -267,10 +284,10 @@ export default function Quiz({ preset, clearPreset }) {
   }
 
   // ---------------- Result ----------------
-  const total = subject.quiz.length;
-  const correct = answers.reduce((n, a, i) => n + (a === subject.quiz[i].a ? 1 : 0), 0);
-  const pct = Math.round((correct / total) * 100);
-  const wrong = subject.quiz.map((q, i) => ({ q, your: answers[i], i })).filter((x) => x.your !== x.q.a);
+  const total = questions.length;
+  const correct = answers.reduce((n, a, i) => n + (a === questions[i].a ? 1 : 0), 0);
+  const pct = total ? Math.round((correct / total) * 100) : 0;
+  const wrong = questions.map((q, i) => ({ q, your: answers[i], i })).filter((x) => x.your !== x.q.a);
   const message = pct >= 90 ? 'Excellent, Aman. You are exam ready on this subject.'
     : pct >= 70 ? 'Good work. Fix the wrong ones below and try again.'
     : pct >= 50 ? 'A fair start. Read each explanation and retry in a while.'
