@@ -1,13 +1,14 @@
 import { year1 } from './year1.js';
 import { year2 } from './year2.js';
 import { year3 } from './year3.js';
+import { english } from './english.js';
 import { EXTRA_QUIZ } from './quiz-extra.js';
 import { EXTRA_QUIZ_2 } from './quiz-extra2.js';
 
 // All subjects from Aman's syllabus (bca-syllabus.md) plus standard-filled
-// support papers (Subsidiary I/II, Hindi Composition, General Studies).
+// support papers (Subsidiary I/II, English Composition, Hindi Composition, General Studies).
 // Extra quiz questions are merged into each subject's quiz bank here.
-export const ALL_SUBJECTS = [...year1, ...year2, ...year3].map((s) => {
+export const ALL_SUBJECTS = [...year1, ...year2, ...year3, ...english].map((s) => {
   const extra = [...(EXTRA_QUIZ[s.id] || []), ...(EXTRA_QUIZ_2[s.id] || [])];
   return extra.length ? { ...s, quiz: [...s.quiz, ...extra] } : s;
 });
@@ -27,9 +28,9 @@ export const YEARS = [
         id: 'y1-sub',
         code: 'Subsidiary Papers',
         year: 'y1',
-        subjects: ['sub1-y1', 'sub2-y1', 'hindi'],
+        subjects: ['sub1-y1', 'sub2-y1', 'english', 'hindi'],
         marks: { total: 100, each: true },
-        note: 'Subsidiary I (100), Subsidiary II (100) and Composition: Hindi (100). Each paper carries 100 marks.',
+        note: 'Subsidiary I (100), Subsidiary II (100), Composition: English (100) and Composition: Hindi (100). Each paper carries 100 marks.',
       },
     ],
   },
@@ -43,9 +44,9 @@ export const YEARS = [
         id: 'y2-sub',
         code: 'Subsidiary Papers',
         year: 'y2',
-        subjects: ['sub1-y2', 'sub2-y2', 'hindi'],
+        subjects: ['sub1-y2', 'sub2-y2', 'english', 'hindi'],
         marks: { total: 100, each: true },
-        note: 'Subsidiary I (100), Subsidiary II (100) and Composition: Hindi (100). Each paper carries 100 marks.',
+        note: 'Subsidiary I (100), Subsidiary II (100), Composition: English (100) and Composition: Hindi (100). Each paper carries 100 marks.',
       },
     ],
   },
