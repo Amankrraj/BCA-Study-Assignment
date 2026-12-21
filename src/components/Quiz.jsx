@@ -128,7 +128,7 @@ export default function Quiz({ preset, clearPreset }) {
             <div key={y.id}>
               <div className="eyebrow" style={{ marginBottom: 8 }}>{y.label}</div>
               <div className="stack-sm">
-                {ALL_SUBJECTS.filter((s) => yearOfSubject(s) === y.id).map((s) => {
+                {ALL_SUBJECTS.filter((s) => s.papers.some((pid) => pid.startsWith(y.id + '-'))).map((s) => {
                   const b = best[s.id];
                   return (
                     <button className="card card-tap" key={s.id} onClick={() => openSubject(s.id)} style={{ padding: 13 }}>
