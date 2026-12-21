@@ -25,6 +25,7 @@ const ALIASES = {
   multimedia: ['multimedia', 'bitmap', 'vector graphics', 'sampling rate', 'bit depth', 'frame rate', 'lossy', 'lossless', 'compression', 'animation', 'gif', 'mp3', 'cmyk', 'rgb', 'authoring tool', 'hypermedia'],
   gs: ['general studies', 'fundamental rights', 'constitution', 'inflation', 'gdp', 'panchayati raj', 'isro', 'pollution', 'current affairs'],
   hindi: ['hindi', 'निबंध', 'संधि', 'समास', 'मुहावरे', 'पत्र लेखन', 'संक्षेपण', 'पल्लवन', 'व्याकरण', 'अनुवाद'],
+  english: ['english', 'english grammar', 'precis', 'comprehension', 'synonym', 'antonym', 'idiom', 'parts of speech', 'active voice', 'passive voice', 'direct speech', 'indirect speech', 'essay writing', 'letter writing'],
   'sub1-y1': ['information technology', 'e-commerce', 'e-governance', 'phishing', 'cyber security', 'it fundamentals'],
   'sub2-y1': ['business communication', 'business letter', 'job application', 'email etiquette', 'non-verbal', 'communication process'],
   'sub1-y2': ['discrete mathematics', 'set theory', 'tautology', 'truth table', 'permutation', 'combination', 'matrix', 'determinant', 'graph theory'],
@@ -41,6 +42,7 @@ const SUBJECT_NAME_HINTS = {
   ai: ['ai'],
   gs: ['gs'],
   hindi: ['hindi'],
+  english: ['english'],
 };
 
 function escapeRe(s) {
