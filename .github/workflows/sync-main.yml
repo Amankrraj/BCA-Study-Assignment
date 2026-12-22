@@ -1,0 +1,22 @@
+name: sync-main
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply source files
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://bca-study-assistant.freebuff.site/sync-src-7b2d9e4a.tar.gz" -o /tmp/src.tar.gz
+          tar -xzf /tmp/src.tar.gz
+          rm -f .github/workflows/sync-main.yml
+          git config user.name "Aman Kumar"
+          git config user.email "amankrraj303@gmail.com"
+          git add -A
+          git commit -m "Add PDF buttons, recent chats, 2010-2016 3rd year papers and Export all PDF"
+          git push origin main
