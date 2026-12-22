@@ -12,7 +12,8 @@ export const PR = (topic, type, q, tag, why) => ({ topic, type, q, tag, why });
 
 // Seeded past-paper-style question. These are representative practice questions,
 // NOT real university papers. `seed: true` keeps that label in the UI.
-export const P = (year, type, q) => ({ year, type, q, seed: true });
+// Optional `answer` adds a short answer.
+export const P = (year, type, q, answer) => (answer ? { year, type, q, answer, seed: true } : { year, type, q, seed: true });
 
 // Real past-paper question with its answer and source paper.
 // seed: false marks it as a real paper question in the UI.
