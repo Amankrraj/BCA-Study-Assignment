@@ -23,3 +23,8 @@
 }
 .watch-btn:hover { border-color: var(--brand); transform: translateY(-1px); }
 .watch-btn:active { transform: scale(0.95); }
+.pdf-btn {
+  border-color: var(--line); background: transparent; color: var(--text);
+  cursor: pointer; font-family: inherit;
+}
+.pdf-btn:hover { border-color: var(--brand); color: var(--brand); }

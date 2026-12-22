@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { KEYS, useStored } from '../lib/storage.js';
+import { KEYS, uid, useStored } from '../lib/storage.js';
 import { answerOffline, relatedTopics } from '../lib/tutor.js';
 import RichText from './RichText.jsx';
 import Hero from './Hero.jsx';
 import TodayPlan from './TodayPlan.jsx';
-import { SendIcon, SearchIcon } from './Icons.jsx';
+import { SendIcon, SearchIcon, TrashIcon } from './Icons.jsx';
 
 const SUGGESTIONS = [
   'Explain pointers in C with an example',
@@ -16,6 +16,12 @@ const SUGGESTIONS = [
 ];
 
 const googleUrl = (q) => 'https://www.google.com/search?q=' + encodeURIComponent(q);
+
+const timeLabel = (ts) => {
+  if (!ts) return '';
+  const d = new Date(ts);
+  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+};
 
 const welcomeText = (name) => [
   `### Namaste ${name || 'Aman'} 👋`,
@@ -30,6 +36,8 @@ const welcomeText = (name) => [
 
 export default function Chat({ isOnline, userName, onOpenExams }) {
   const [messages, setMessages] = useStored(KEYS.chat, []);
+  const [history, setHistory] = useStored(KEYS.chatHistory, []);
+  const [openHistoryId, setOpenHistoryId] = useState(null);
   const [input, setInput] = useState('');
   const endRef = useRef(null);
   const taRef = useRef(null);
@@ -56,6 +64,7 @@ export default function Chat({ isOnline, userName, onOpenExams }) {
     const userMsg = { role: 'user', content: text };
     const reply = answerOffline(text);
     setMessages((m) => [...m, userMsg, { role: 'assistant', content: reply }].slice(-60));
+    setHistory((h) => [{ id: uid(), q: text, a: reply, ts: Date.now() }, ...h.filter((x) => x.q !== text)].slice(0, 30));
     setInput('');
     if (taRef.current) taRef.current.style.height = 'auto';
   };
@@ -82,6 +91,30 @@ export default function Chat({ isOnline, userName, onOpenExams }) {
     if (window.confirm('Clear the chat history?')) setMessages([]);
   };
 
+  // Delete one recent chat from the history and from the open chat.
+  const deleteRecent = (item) => {
+    setHistory((h) => h.filter((x) => x.id !== item.id));
+    setMessages((m) => {
+      const i = m.findIndex((x) => x.role === 'user' && x.content === item.q);
+      if (i === -1) return m;
+      const next = [...m];
+      if (next[i + 1] && next[i + 1].role === 'assistant') next.splice(i, 2);
+      else next.splice(i, 1);
+      return next;
+    });
+    if (openHistoryId === item.id) setOpenHistoryId(null);
+  };
+
+  // Remove one recent question together with its answer.
+  const deletePair = (i) => {
+    setMessages((m) => {
+      const next = [...m];
+      if (next[i + 1] && next[i + 1].role === 'assistant') next.splice(i, 2);
+      else next.splice(i, 1);
+      return next;
+    });
+  };
+
   return (
     <section>
       <Hero
@@ -92,6 +125,43 @@ export default function Chat({ isOnline, userName, onOpenExams }) {
       />
 
       <TodayPlan onOpenExams={onOpenExams} />
+
+      {history.length > 0 && (
+        <div className="card-soft recent-card">
+          <div className="row-between" style={{ marginBottom: 6 }}>
+            <div className="eyebrow">Recent chats</div>
+            <span className="tiny faint">{history.length}</span>
+          </div>
+          <div className="recent-list">
+            {history.map((item) => {
+              const open = openHistoryId === item.id;
+              return (
+                <div className="recent-item" key={item.id}>
+                  <button
+                    type="button"
+                    className="recent-q"
+                    onClick={() => setOpenHistoryId(open ? null : item.id)}
+                    aria-expanded={open}
+                  >
+                    <span className="recent-text">{item.q}</span>
+                    <span className="tiny faint recent-time">{timeLabel(item.ts)}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="recent-del"
+                    onClick={() => deleteRecent(item)}
+                    aria-label={`Delete chat: ${item.q}`}
+                    title="Delete chat"
+                  >
+                    <TrashIcon size={14} />
+                  </button>
+                  {open && <div className="recent-a"><RichText text={item.a} /></div>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="chat-list">
         {messages.length === 0 && (
@@ -116,9 +186,14 @@ export default function Chat({ isOnline, userName, onOpenExams }) {
             return (
               <div className="user-row" key={i}>
                 <div className="bubble-user">{m.content}</div>
-                <a className="search-link" href={googleUrl(m.content)} target="_blank" rel="noopener noreferrer">
-                  <SearchIcon size={13} /> Search on Google
-                </a>
+                <div className="chat-actions">
+                  <a className="search-link" href={googleUrl(m.content)} target="_blank" rel="noopener noreferrer">
+                    <SearchIcon size={13} /> Search on Google
+                  </a>
+                  <button type="button" className="chat-del" onClick={() => deletePair(i)} aria-label="Delete this chat" title="Delete this chat">
+                    <TrashIcon size={13} /> Delete
+                  </button>
+                </div>
               </div>
             );
           }

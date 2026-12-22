@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { ALL_SUBJECTS, SUBJECT_MAP, YEARS, yearOfSubject } from '../data/index.js';
+import { ALL_SUBJECTS, SUBJECT_MAP, YEARS } from '../data/index.js';
 import { QUESTION_TYPES } from '../data/helpers.js';
 import { KEYS, uid, useStored } from '../lib/storage.js';
-import { PlusIcon, SearchIcon, TrashIcon, CloseIcon, PlayIcon } from './Icons.jsx';
+import { PlusIcon, SearchIcon, TrashIcon, CloseIcon, PlayIcon, PdfIcon } from './Icons.jsx';
+import { openPrintPdf, pdfEsc } from '../lib/printPdf.js';
 
 const YEARS_RANGE = Array.from({ length: 2026 - 2005 + 1 }, (_, i) => 2026 - i); // 2026 → 2005
 
@@ -30,8 +31,8 @@ export default function PastPapers() {
     ids.forEach((sid) => {
       const s = SUBJECT_MAP[sid];
       if (!s) return;
-      (added[sid] || []).forEach((item) => out.push({ ...item, sid, real: true }));
-      s.past.forEach((item, i) => out.push({ ...item, sid, real: false, key: `${sid}-seed-${i}` }));
+      (added[sid] || []).forEach((item) => out.push({ ...item, sid, real: true, userAdded: true }));
+      s.past.forEach((item, i) => out.push({ ...item, sid, real: !item.seed, key: `${sid}-past-${i}` }));
     });
     return out;
   }, [searching, subjectId, added]);
@@ -48,13 +49,28 @@ export default function PastPapers() {
       .filter((it) => type === 'all' || it.type === type)
       .filter((it) => {
         if (!searching) return true;
-        const hay = `${it.q} ${it.note || ''} ${it.year} ${it.type} ${SUBJECT_MAP[it.sid]?.name || ''} ${SUBJECT_MAP[it.sid]?.short || ''}`.toLowerCase();
+        const hay = `${it.q} ${it.answer || ''} ${it.note || ''} ${it.source || ''} ${it.year} ${it.type} ${SUBJECT_MAP[it.sid]?.name || ''} ${SUBJECT_MAP[it.sid]?.short || ''}`.toLowerCase();
         return q.split(/\s+/).every((w) => hay.includes(w));
       })
       .sort((a, b) => (b.year - a.year) || ((b.real ? 1 : 0) - (a.real ? 1 : 0)));
   }, [pool, year, type, q, searching]);
 
   const totalAdded = useMemo(() => Object.values(added).reduce((n, arr) => n + (arr?.length || 0), 0), [added]);
+
+  // All questions of the selected subject and selected year (all types, no search filter).
+  const listToExport = useMemo(() => {
+    const out = [];
+    const s = SUBJECT_MAP[subjectId];
+    if (s) {
+      (added[subjectId] || []).forEach((item) => {
+        if (year === 'all' || String(item.year) === String(year)) out.push({ ...item, sid: subjectId, real: true, userAdded: true });
+      });
+      s.past.forEach((item, i) => {
+        if (year === 'all' || String(item.year) === String(year)) out.push({ ...item, sid: subjectId, real: !item.seed, key: `${subjectId}-past-${i}` });
+      });
+    }
+    return out.sort((a, b) => (b.year - a.year) || ((b.real ? 1 : 0) - (a.real ? 1 : 0)));
+  }, [subjectId, year, added]);
 
   const resetFilters = () => { setYear('all'); setType('all'); setQuery(''); };
 
@@ -78,6 +94,50 @@ export default function PastPapers() {
     setTimeout(() => setFlash(''), 3500);
   };
 
+  // Print page for one question with its answer. Save it as PDF from the print box.
+  const openQuestionPdf = (item, s) => {
+    const meta = [`Year: ${pdfEsc(item.year)}`, `Type: ${pdfEsc(item.type)}`, item.source ? `Source: ${pdfEsc(item.source)}` : '', item.real ? 'Real paper' : 'Representative practice'].filter(Boolean).join(' · ');
+    const html = `
+      <h1>${pdfEsc(s.name)}</h1>
+      <div class="meta">${meta}</div>
+      <div class="q">${pdfEsc(item.q)}</div>
+      ${item.note ? `<div class="meta">${pdfEsc(item.note)}</div>` : ''}
+      ${item.answer ? `<div class="label">Answer</div><div class="a">${pdfEsc(item.answer)}</div>` : '<div class="meta">No answer is added for this question.</div>'}`;
+    openPrintPdf(`${s.short} ${item.year} question`, html);
+  };
+
+  // Print page for all questions of the selected subject and year. Save it as PDF from the print box.
+  const openListPdf = () => {
+    const s = SUBJECT_MAP[subjectId];
+    if (!s || listToExport.length === 0) {
+      setFlash('No questions to export for this subject and year.');
+      setTimeout(() => setFlash(''), 3000);
+      return;
+    }
+    const yearLabel = year === 'all' ? 'All years' : String(year);
+    const parts = [];
+    let lastYear = null;
+    listToExport.forEach((item, idx) => {
+      if (year === 'all' && item.year !== lastYear) {
+        parts.push(`<h2>Year ${pdfEsc(item.year)}</h2>`);
+        lastYear = item.year;
+      }
+      const meta = [`Year: ${pdfEsc(item.year)}`, `Type: ${pdfEsc(item.type)}`, item.source ? `Source: ${pdfEsc(item.source)}` : '', item.real ? 'Real paper' : 'Representative practice'].filter(Boolean).join(' · ');
+      parts.push(`
+        <div class="block">
+          <div class="meta">Q${idx + 1} · ${meta}</div>
+          <div class="q">${pdfEsc(item.q)}</div>
+          ${item.note ? `<div class="meta">${pdfEsc(item.note)}</div>` : ''}
+          ${item.answer ? `<div class="label">Answer</div><div class="a">${pdfEsc(item.answer)}</div>` : '<div class="meta">No answer is added for this question.</div>'}
+        </div>`);
+    });
+    const html = `
+      <h1>${pdfEsc(s.name)}</h1>
+      <div class="meta">${pdfEsc(yearLabel)} · ${listToExport.length} question${listToExport.length === 1 ? '' : 's'} · BCA Past Questions</div>
+      ${parts.join('')}`;
+    openPrintPdf(`${s.short} ${yearLabel} all questions`, html);
+  };
+
   const remove = (sid, id) => {
     if (!window.confirm('Remove this added question from the archive?')) return;
     setAdded((prev) => ({ ...prev, [sid]: (prev[sid] || []).filter((x) => x.id !== id) }));
@@ -99,7 +159,7 @@ export default function PastPapers() {
 
       <div className="notice">
         <div>
-          <strong>Read the labels carefully.</strong> Seeded items are <strong>representative practice questions written in past-paper style</strong>. They are not real question papers. Only items marked <strong>“Real paper · added by you”</strong> are ones you entered yourself.
+          <strong>Read the labels carefully.</strong> Items marked <strong>“Representative practice”</strong> are practice questions written in past-paper style, not real papers. Items marked <strong>“Real paper”</strong> are real questions added by you or from a real paper, with the source paper noted.
         </div>
       </div>
 
@@ -115,7 +175,7 @@ export default function PastPapers() {
               <select id="pp-subject" className="input" value={form.sid} onChange={(e) => setForm((f) => ({ ...f, sid: e.target.value }))}>
                 {YEARS.map((y) => (
                   <optgroup label={y.label} key={y.id}>
-                    {ALL_SUBJECTS.filter((s) => yearOfSubject(s) === y.id).map((s) => (
+                    {ALL_SUBJECTS.filter((s) => s.papers.some((pid) => pid.startsWith(y.id + '-'))).map((s) => (
                       <option key={s.id} value={s.id}>{s.name}</option>
                     ))}
                   </optgroup>
@@ -171,7 +231,7 @@ export default function PastPapers() {
             <select id="pp-f-subject" className="input" value={subjectId} disabled={searching} onChange={(e) => setSubjectId(e.target.value)} style={{ opacity: searching ? 0.55 : 1 }}>
               {YEARS.map((y) => (
                 <optgroup label={y.label} key={y.id}>
-                  {ALL_SUBJECTS.filter((s) => yearOfSubject(s) === y.id).map((s) => (
+                  {ALL_SUBJECTS.filter((s) => s.papers.some((pid) => pid.startsWith(y.id + '-'))).map((s) => (
                     <option key={s.id} value={s.id}>{s.name}</option>
                   ))}
                 </optgroup>
@@ -202,9 +262,21 @@ export default function PastPapers() {
             Showing <strong>{filtered.length}</strong> of {activeYearCount} questions
             {type !== 'all' ? ` · ${type}` : ''}{year !== 'all' ? ` · ${year}` : ''}
           </div>
-          {(query || year !== 'all' || type !== 'all') && (
-            <button className="linkbtn" onClick={resetFilters}>Reset</button>
-          )}
+          <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
+            {(query || year !== 'all' || type !== 'all') && (
+              <button className="linkbtn" onClick={resetFilters}>Reset</button>
+            )}
+            <button
+              type="button"
+              className="btn sm"
+              onClick={openListPdf}
+              disabled={listToExport.length === 0}
+              aria-label="Export all questions of this subject and year as PDF"
+              title="Open a print page with all questions of this subject and year. Save it as PDF."
+            >
+              <PdfIcon size={14} /> Export all PDF ({listToExport.length})
+            </button>
+          </div>
         </div>
       </div>
 
@@ -225,10 +297,10 @@ export default function PastPapers() {
                   <span className="badge">{item.type}</span>
                   {searching && <span className="badge soft">{s.short}</span>}
                   {item.real
-                    ? <span className="badge dark-outline">Real paper · added by you</span>
+                    ? <span className="badge dark-outline">Real paper{item.source ? ' · ' + item.source : item.userAdded ? ' · added by you' : ''}</span>
                     : <span className="badge soft">Representative practice</span>}
                   <span className="grow" />
-                  {item.real && (
+                  {item.userAdded && (
                     <button className="linkbtn" onClick={() => remove(item.sid, item.id)} aria-label="Remove added question" title="Remove added question">
                       <TrashIcon size={14} />
                     </button>
@@ -236,6 +308,12 @@ export default function PastPapers() {
                 </div>
                 <div className="q-text">{item.q}</div>
                 {item.note && <div className="why">{item.note}</div>}
+                {item.answer && (
+                  <details className="answer-box">
+                    <summary>Show answer</summary>
+                    <div className="answer-text">{item.answer}</div>
+                  </details>
+                )}
                 {searching && <div className="tiny faint" style={{ marginTop: 6 }}>{s.name}</div>}
                 <div className="video-bar" style={{ marginTop: 10 }}>
                   <a
@@ -248,6 +326,15 @@ export default function PastPapers() {
                   >
                     <PlayIcon size={13} /> Watch video
                   </a>
+                  <button
+                    type="button"
+                    className="watch-btn pdf-btn"
+                    onClick={() => openQuestionPdf(item, s)}
+                    aria-label="Open this question as PDF"
+                    title="Open a print page to save as PDF"
+                  >
+                    <PdfIcon size={13} /> PDF
+                  </button>
                   <span className="tiny muted">YouTube search for this question</span>
                 </div>
               </div>

@@ -1,7 +1,8 @@
 import { EXAM_SEEDS, PAPER_MAP, checklistForPaper } from '../data/index.js';
 import { KEYS, useStored } from '../lib/storage.js';
-import { buildPlan, daysUntil, todayItems as planForToday } from '../lib/planner.js';
-import { CalendarIcon, ChevronRight } from './Icons.jsx';
+import { buildPlan, dateFor, daysUntil, todayItems as planForToday } from '../lib/planner.js';
+import { openPrintPdf, pdfEsc } from '../lib/printPdf.js';
+import { CalendarIcon, ChevronRight, PdfIcon } from './Icons.jsx';
 
 function shortCountdown(days) {
   if (days === 0) return 'Today';
@@ -25,10 +26,34 @@ export default function TodayPlan({ onOpenExams }) {
       const plan = buildPlan(checklistForPaper(paper.id), checklist[ex.id] || {}, days);
       // Shows only exams that are today or later and still have topics left.
       if (plan.status !== 'ok' && plan.status !== 'done') return null;
-      return { ex, days, plan, todayItems: planForToday(plan) };
+      const tomorrowItems = plan.status === 'ok' ? (plan.days.find((d) => d.offset === 1)?.items || []) : [];
+      return { ex, days, plan, todayItems: planForToday(plan), tomorrowItems };
     })
     .filter(Boolean)
     .sort((a, b) => a.days - b.days);
+
+  // Print page with the plan for today and tomorrow. Save it as PDF from the print box.
+  const openPlanPdf = () => {
+    const today = dateFor(0);
+    const tom = dateFor(1);
+    const list = (items) =>
+      items.length
+        ? items.map((it) => `<div class="item">• ${pdfEsc(it.label)} <span class="muted">(${pdfEsc(it.subject)})</span></div>`).join('')
+        : '<div class="muted">Free day. Revise weak topics or practice a paper.</div>';
+    const body = rows.map(({ ex, days, plan, todayItems, tomorrowItems }) => {
+      const done = plan.status === 'done';
+      const left = days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `${days} days left`;
+      return `<div class="block">
+        <h2>${pdfEsc(ex.title)} <span class="muted">· ${pdfEsc(left)}</span></h2>
+        <div class="label">Today · ${pdfEsc(today.date)}</div>
+        ${done ? '<div class="muted">All topics revised. Free for practice papers.</div>' : list(todayItems)}
+        <div class="label">Tomorrow · ${pdfEsc(tom.date)}</div>
+        ${done ? '<div class="muted">All topics revised. Free for practice papers.</div>' : list(tomorrowItems)}
+      </div>`;
+    }).join('');
+    const html = `<h1>Today and Tomorrow study plan</h1><div class="meta">${pdfEsc(dateLabel)}</div>${body || '<div class="muted">No upcoming exams with unchecked topics.</div>'}`;
+    openPrintPdf('Today and Tomorrow study plan', html);
+  };
 
   return (
     <div className="card today-plan">
@@ -42,9 +67,20 @@ export default function TodayPlan({ onOpenExams }) {
             </div>
           </div>
         </div>
-        <button className="linkbtn" onClick={() => onOpenExams && onOpenExams(null)}>
-          Exam Prep <ChevronRight size={14} />
-        </button>
+        <div className="row" style={{ gap: 6 }}>
+          <button
+            type="button"
+            className="watch-btn pdf-btn"
+            onClick={openPlanPdf}
+            aria-label="Open today and tomorrow plan as PDF"
+            title="Open a print page to save as PDF"
+          >
+            <PdfIcon size={13} /> PDF
+          </button>
+          <button className="linkbtn" onClick={() => onOpenExams && onOpenExams(null)}>
+            Exam Prep <ChevronRight size={14} />
+          </button>
+        </div>
       </div>
 
       {rows.length === 0 ? (
@@ -53,7 +89,7 @@ export default function TodayPlan({ onOpenExams }) {
         </p>
       ) : (
         <div className="today-plan-list">
-          {rows.map(({ ex, days, plan, todayItems }) => (
+          {rows.map(({ ex, days, plan, todayItems, tomorrowItems }) => (
             <button
               key={ex.id}
               type="button"
@@ -77,6 +113,11 @@ export default function TodayPlan({ onOpenExams }) {
                       <span>{it.short || it.label} <span className="faint">· {it.subject}</span></span>
                     </span>
                   ))}
+                </div>
+              )}
+              {plan.status === 'ok' && tomorrowItems.length > 0 && (
+                <div className="today-plan-topics muted" style={{ marginTop: 4 }}>
+                  <strong>Tomorrow:</strong> {tomorrowItems.map((it) => it.short || it.label).join(' · ')}
                 </div>
               )}
             </button>

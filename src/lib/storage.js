@@ -30,6 +30,7 @@ export const KEYS = {
   examChecklist: 'bca.examChecklist.v1',
   pastAdded: 'bca.pastAdded.v1',
   chat: 'bca.chat.v1',
+  chatHistory: 'bca.chatHistory.v1',
   settings: 'bca.settings.v1',
   theme: 'bca.theme.v1',
   custom: 'bca.custom.v1',

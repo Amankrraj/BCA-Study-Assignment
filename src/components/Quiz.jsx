@@ -35,6 +35,7 @@ export default function Quiz({ preset, clearPreset }) {
   const [best, setBest] = useStored(KEYS.quizBest, {});
   const [history, setHistory] = useStored(KEYS.quizHistory, []);
   const [subjectId, setSubjectId] = useState(null);
+  const [yearFilter, setYearFilter] = useState('all');
   const [phase, setPhase] = useState('pick'); // pick | intro | run | result
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState([]);
@@ -64,14 +65,17 @@ export default function Quiz({ preset, clearPreset }) {
 
   const openSubject = (id) => {
     setSubjectId(id);
+    setYearFilter('all');
     setPhase('intro');
     scrollTop();
   };
 
   const start = () => {
-    if (!subject || subject.quiz.length === 0) return;
+    if (!subject) return;
+    const pool = yearFilter === 'all' ? subject.quiz : subject.quiz.filter((q) => q.year === yearFilter);
+    if (pool.length === 0) return;
     // New random order and a fresh set every time the quiz starts.
-    const picked = shuffle(subject.quiz).slice(0, Math.min(QUIZ_SIZE, subject.quiz.length));
+    const picked = shuffle(pool).slice(0, Math.min(QUIZ_SIZE, pool.length));
     setQuestions(picked);
     setAnswers(Array(picked.length).fill(null));
     setIndex(0);
@@ -158,6 +162,8 @@ export default function Quiz({ preset, clearPreset }) {
   if (phase === 'intro') {
     const b = best[subject.id];
     const recent = history.filter((h) => h.subjectId === subject.id).slice(0, 4);
+    const quizYears = [...new Set(subject.quiz.map((q) => q.year).filter(Boolean))].sort((a, b2) => b2 - a);
+    const poolCount = yearFilter === 'all' ? subject.quiz.length : subject.quiz.filter((q) => q.year === yearFilter).length;
     return (
       <section className="fade-in">
         <div style={{ paddingTop: 16 }}>
@@ -176,15 +182,26 @@ export default function Quiz({ preset, clearPreset }) {
         </div>
 
         <div className="card mt-16">
+          {quizYears.length > 0 && (
+            <div style={{ marginBottom: 14 }}>
+              <div className="eyebrow" style={{ marginBottom: 8 }}>Choose year</div>
+              <div className="chips">
+                <button className={'chip' + (yearFilter === 'all' ? ' active' : '')} onClick={() => setYearFilter('all')}>All years</button>
+                {quizYears.map((y) => (
+                  <button key={y} className={'chip' + (yearFilter === y ? ' active' : '')} onClick={() => setYearFilter(y)}>{y}</button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="chips">
-            <span className="badge">{Math.min(QUIZ_SIZE, subject.quiz.length)} random questions</span>
-            <span className="badge">{subject.quiz.length} in question bank</span>
+            <span className="badge">{Math.min(QUIZ_SIZE, poolCount)} random questions</span>
+            <span className="badge">{poolCount} in question bank</span>
             <span className="badge">4 options each</span>
             <span className="badge">Timer</span>
             <span className="badge">Instant explanation</span>
           </div>
           <p className="small muted" style={{ margin: '12px 0 0' }}>
-            Every attempt shuffles the question bank and picks a fresh set of {Math.min(QUIZ_SIZE, subject.quiz.length)} questions, so you see new questions each time. Pick one answer for each question. The correct answer and a short explanation appear right away. At the end you get a score and a review of every wrong answer.
+            Every attempt shuffles the question bank and picks a fresh set of {Math.min(QUIZ_SIZE, poolCount)} questions, so you see new questions each time. Pick one answer for each question. The correct answer and a short explanation appear right away. At the end you get a score and a review of every wrong answer.{quizYears.length > 0 ? ' Questions from real papers show the year they came from. Pick a year above to practise only that year.' : ''}
           </p>
           <button className="btn block mt-16" onClick={start}>Start quiz</button>
         </div>
@@ -232,7 +249,7 @@ export default function Quiz({ preset, clearPreset }) {
       <section className="fade-in">
         <div className="row-between" style={{ paddingTop: 18 }}>
           <div>
-            <div className="eyebrow">{subject.short}</div>
+            <div className="eyebrow">{subject.short}{q.year ? ` · ${q.year} paper` : ''}</div>
             <div className="strong" style={{ fontSize: 16 }}>Question {index + 1} of {total}</div>
           </div>
           <div className="row">
@@ -332,7 +349,7 @@ export default function Quiz({ preset, clearPreset }) {
         ) : (
           wrong.map(({ q, your, i }) => (
             <div className="review-item" key={i}>
-              <div className="q-text">{i + 1}. {q.q}</div>
+              <div className="q-text">{i + 1}. {q.q} {q.year && <span className="badge">{q.year}</span>}</div>
               <div className="stack-sm mt-8">
                 <div className="review-ans">
                   <span className="badge" style={{ flex: 'none' }}>You</span>

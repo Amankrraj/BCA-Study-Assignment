@@ -52,6 +52,9 @@ export const ChevronRight = (p) => (<Svg {...p}><polyline points="9 18 15 12 9 6
 export const CheckIcon = (p) => (<Svg {...p} strokeWidth="2.4"><polyline points="20 6 9 17 4 12" /></Svg>);
 export const CloseIcon = (p) => (<Svg {...p}><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></Svg>);
 export const ClockIcon = (p) => (<Svg {...p}><circle cx="12" cy="12" r="9.5" /><polyline points="12 6.5 12 12 15.5 14" /></Svg>);
+export const PdfIcon = (p) => (
+  <Svg {...p}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="8" y1="13" x2="16" y2="13" /><line x1="8" y1="17" x2="13" y2="17" /></Svg>
+);
 export const PlayIcon = (p) => (
   <Svg {...p}><circle cx="12" cy="12" r="9.5" /><polygon points="10 8.5 16 12 10 15.5" fill="currentColor" stroke="none" /></Svg>
 );

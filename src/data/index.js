@@ -4,13 +4,24 @@ import { year3 } from './year3.js';
 import { english } from './english.js';
 import { EXTRA_QUIZ } from './quiz-extra.js';
 import { EXTRA_QUIZ_2 } from './quiz-extra2.js';
+import { EXTRA_PAST, EXTRA_QUIZ_3 } from './past-extra.js';
+import { EXTRA_PAST_2, EXTRA_QUIZ_4 } from './past-extra2.js';
+import { EXTRA_PAST_3, EXTRA_QUIZ_5 } from './past-extra3.js';
+import { EXTRA_PAST_4, EXTRA_QUIZ_6 } from './past-extra4.js';
 
 // All subjects from Aman's syllabus (bca-syllabus.md) plus standard-filled
 // support papers (Subsidiary I/II, English Composition, Hindi Composition, General Studies).
 // Extra quiz questions are merged into each subject's quiz bank here.
+const PAST_EXTRA = { ...EXTRA_PAST };
+[EXTRA_PAST_2, EXTRA_PAST_3, EXTRA_PAST_4].forEach((extra) => Object.entries(extra).forEach(([id, list]) => { PAST_EXTRA[id] = [...(PAST_EXTRA[id] || []), ...list]; }));
+const QUIZ_EXTRA = { ...EXTRA_QUIZ_3 };
+[EXTRA_QUIZ_4, EXTRA_QUIZ_5, EXTRA_QUIZ_6].forEach((extra) => Object.entries(extra).forEach(([id, list]) => { QUIZ_EXTRA[id] = [...(QUIZ_EXTRA[id] || []), ...list]; }));
+
 export const ALL_SUBJECTS = [...year1, ...year2, ...year3, ...english].map((s) => {
-  const extra = [...(EXTRA_QUIZ[s.id] || []), ...(EXTRA_QUIZ_2[s.id] || [])];
-  return extra.length ? { ...s, quiz: [...s.quiz, ...extra] } : s;
+  const extra = [...(EXTRA_QUIZ[s.id] || []), ...(EXTRA_QUIZ_2[s.id] || []), ...(QUIZ_EXTRA[s.id] || [])];
+  const past = [...(s.past || []), ...(PAST_EXTRA[s.id] || [])];
+  if (!extra.length && !(PAST_EXTRA[s.id] || []).length) return s;
+  return { ...s, past, quiz: [...s.quiz, ...extra] };
 });
 
 export const SUBJECT_MAP = Object.fromEntries(ALL_SUBJECTS.map((s) => [s.id, s]));

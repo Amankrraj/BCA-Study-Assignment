@@ -3,7 +3,7 @@ import { ALL_PAPERS, EXAM_SEEDS, PAPER_MAP, SUBJECT_MAP, checklistForPaper, impo
 import { KEYS, uid, useStored } from '../lib/storage.js';
 import { scrollTop } from '../lib/scroll.js';
 import { buildPlan, dateFor, daysUntil, todayItems, topicStarted } from '../lib/planner.js';
-import { CheckIcon, ChevronLeft, ChevronRight, EditIcon, PlusIcon, TrashIcon } from './Icons.jsx';
+import { CheckIcon, ChevronLeft, ChevronRight, EditIcon, PlusIcon } from './Icons.jsx';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -66,17 +66,6 @@ export default function ExamPrep({ preset, clearPreset }) {
     }
     setEditingId(null);
     setForm(EMPTY_FORM);
-  };
-
-  const remove = (id) => {
-    if (!window.confirm('Delete this exam?')) return;
-    setExams(exams.filter((x) => x.id !== id));
-    setChecklist((c) => {
-      const next = { ...c };
-      delete next[id];
-      return next;
-    });
-    if (expanded === id) setExpanded(null);
   };
 
   const toggleItem = (examId, itemId) => {
@@ -186,7 +175,6 @@ export default function ExamPrep({ preset, clearPreset }) {
                 )}
                 <div className="row" style={{ gap: 6 }}>
                   <button className="iconbtn" style={{ width: 34, height: 34, borderRadius: 10 }} onClick={() => openEdit(ex)} aria-label={`Edit ${ex.title}`}><EditIcon size={15} /></button>
-                  <button className="iconbtn" style={{ width: 34, height: 34, borderRadius: 10 }} onClick={() => remove(ex.id)} aria-label={`Delete ${ex.title}`}><TrashIcon size={15} /></button>
                 </div>
               </div>
 

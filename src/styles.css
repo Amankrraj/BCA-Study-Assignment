@@ -571,6 +571,37 @@ textarea.input { resize: vertical; min-height: 92px; line-height: 1.5; }
 .sendbtn.googlebtn { background: transparent; color: var(--text-2); border: 1px solid var(--line); }
 .sendbtn.googlebtn:disabled { opacity: 0.3; }
 .user-row { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; max-width: 100%; }
+.recent-card { margin: 12px 0 4px; padding: 12px 14px; }
+.recent-list { display: flex; flex-direction: column; }
+.recent-item {
+  display: grid; grid-template-columns: 1fr auto; align-items: center;
+  border-top: 1px solid var(--line);
+}
+.recent-item:first-child { border-top: none; }
+.recent-q {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 9px 0; border: none; background: none; color: var(--text);
+  text-align: left; cursor: pointer; min-width: 0;
+}
+.recent-text {
+  flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.recent-time { flex: none; white-space: nowrap; }
+.recent-del {
+  flex: none; display: grid; place-items: center; width: 30px; height: 30px;
+  margin-left: 6px; border: 1px solid var(--line); border-radius: 9px;
+  background: transparent; color: var(--text-3); cursor: pointer;
+}
+.recent-del:hover { color: #e5484d; border-color: #e5484d; background: var(--bg-soft); }
+.recent-a { grid-column: 1 / -1; padding: 0 0 10px; font-size: 13px; }
+.chat-actions { display: flex; align-items: center; gap: 12px; }
+.chat-del {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; padding: 0;
+  border: none; background: none; cursor: pointer;
+  font-size: 12px; font-weight: 600; color: var(--text-3);
+}
+.chat-del:hover { color: #e5484d; text-decoration: underline; }
 .search-link {
   display: inline-flex; align-items: center; gap: 5px; margin-top: 8px;
   font-size: 12px; font-weight: 600; color: var(--brand); text-decoration: none;
@@ -750,6 +781,12 @@ textarea.input { resize: vertical; min-height: 92px; line-height: 1.5; }
 .q-card { padding: 14px 16px; }
 .q-text { font-size: 14.5px; font-weight: 550; line-height: 1.5; letter-spacing: -0.005em; }
 .why { font-size: 12.5px; color: var(--text-2); line-height: 1.5; margin-top: 6px; padding-left: 11px; border-left: 2px solid var(--line); }
+.answer-box { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.answer-box summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--brand); list-style: none; }
+.answer-box summary::-webkit-details-marker { display: none; }
+.answer-box summary::before { content: '+ '; }
+.answer-box[open] summary::before { content: '− '; }
+.answer-text { font-size: 13px; color: var(--text-2); line-height: 1.55; margin-top: 8px; white-space: pre-line; }
 .topic-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
 
 /* Settings sheet ----------------------------------------------------------- */
